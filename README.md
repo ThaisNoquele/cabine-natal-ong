@@ -21,3 +21,7 @@ Documentar problema, hipótese, jornada, benchmark, decisões, métricas e resul
 
 ## Evolução: interface híbrida mobile first
 Ilustrações WebP independentes de textos e controles HTML, layout em uma coluna por padrão e duas colunas em telas a partir de 760 px. Mantidas as 16 molduras, captura 3:2, edição e exportação. Fotos processadas localmente. Pix depende de confirmação da ONG; trilha musical opcional não incluída.
+
+
+## Redesign ilustrado
+Arte original com áreas clicáveis proporcionais, composição vertical para celulares e identidade natalina nas demais etapas. A câmera e a personalização continuam em HTML. Testar em Chrome e Safari reais antes de divulgar. Pix depende de confirmação da ONG.
