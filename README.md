@@ -29,3 +29,10 @@ Arte original com áreas clicáveis proporcionais, composição vertical para ce
 
 ### Atualização visual
 Fundo azul uniforme, elementos PNG separados, layout responsivo e neve CSS com suporte a movimento reduzido.
+
+
+### Refinamento visual e apoio voluntário
+- Cabine sem tirinha estática; GIF reduzido e reposicionado.
+- Rodapé com informação de gratuidade e privacidade.
+- Pix e link de apadrinhamento na página inicial e na personalização.
+- Confirme o destinatário no aplicativo bancário antes de doar.
