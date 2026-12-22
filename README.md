@@ -36,3 +36,6 @@ Fundo azul uniforme, elementos PNG separados, layout responsivo e neve CSS com s
 - Rodapé com informação de gratuidade e privacidade.
 - Pix e link de apadrinhamento na página inicial e na personalização.
 - Confirme o destinatário no aplicativo bancário antes de doar.
+
+### Trilha natalina
+Jingle Bells, composição em domínio público, gravação sintetizada própria. A música inicia após interação do visitante, conforme as políticas do navegador. Controle de som no cabeçalho.
