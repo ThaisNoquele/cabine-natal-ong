@@ -25,3 +25,7 @@ Ilustrações WebP independentes de textos e controles HTML, layout em uma colun
 
 ## Redesign ilustrado
 Arte original com áreas clicáveis proporcionais, composição vertical para celulares e identidade natalina nas demais etapas. A câmera e a personalização continuam em HTML. Testar em Chrome e Safari reais antes de divulgar. Pix depende de confirmação da ONG.
+
+
+### Atualização visual
+Fundo azul uniforme, elementos PNG separados, layout responsivo e neve CSS com suporte a movimento reduzido.
