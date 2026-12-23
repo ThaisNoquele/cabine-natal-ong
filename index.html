@@ -146,7 +146,28 @@ async function shareStrip(){
 async function shareCanvas(c){if(c===strip)return shareStrip();try{let b=await blob(c),f=new File([b],c===strip?filename():'story-natal.png',{type:'image/png'});if(navigator.canShare?.({files:[f]})){await navigator.share({files:[f],text:'Fiz meu Natal na cabine da Mansão dos Cats! #Adote'});return}}catch(e){if(e.name==='AbortError')return}download(c,c===strip?filename():'story-natal.png');notify('Salve a imagem e compartilhe pelo Instagram.')}const storyLayouts={"01_natal_dos_cats": {"src": "assets/story-vintage/01_natal_dos_cats.png", "boxes": [[241, 279, 450, 243], [241, 567, 450, 241], [242, 853, 449, 242]]}, "02_papai_noel": {"src": "assets/story-vintage/02_papai_noel.png", "boxes": [[241, 316, 450, 211], [241, 567, 450, 210], [241, 818, 450, 211]]}, "03_natal_dos_dogs": {"src": "assets/story-vintage/03_natal_dos_dogs.png", "boxes": [[241, 280, 450, 242], [241, 569, 450, 242], [240, 855, 450, 242]]}, "04_boneco_de_neve": {"src": "assets/story-vintage/04_boneco_de_neve.png", "boxes": [[241, 280, 449, 242], [241, 569, 449, 242], [241, 855, 449, 242]]}, "05_doce_natal": {"src": "assets/story-vintage/05_doce_natal.png", "boxes": [[241, 280, 449, 242], [241, 569, 450, 242], [241, 855, 449, 242]]}, "06_renas": {"src": "assets/story-vintage/06_renas.png", "boxes": [[241, 280, 449, 242], [241, 569, 449, 242], [241, 855, 449, 242]]}, "07_expresso_de_natal": {"src": "assets/story-vintage/07_expresso_de_natal.png", "boxes": [[241, 280, 449, 242], [241, 569, 449, 242], [241, 855, 449, 242]]}, "08_natal_na_neve": {"src": "assets/story-vintage/08_natal_na_neve.png", "boxes": [[241, 280, 449, 242], [241, 569, 449, 242], [241, 855, 449, 242]]}};
 let storyToken=0;
 async function openStory(){const token=++storyToken;show('story');$('storyShare').disabled=$('storyDownload').disabled=true;$('storyStatus').textContent='Preparando sua lembrança…';storyCanvas.getContext('2d').clearRect(0,0,1080,1920);try{const key=paths(n)[model].split('/').pop().replace(/_3_fotos\.png$/,'');const layout=storyLayouts[key];if(!layout||photos.length!==3)throw Error('Modelo ou fotos indisponíveis');const captured=photos.slice();const bg=await load(layout.src).catch(e=>{delete cache[layout.src];throw e});await Promise.all(captured.map(p=>p.decode?p.decode():Promise.resolve()));if(token!==storyToken||page!=='story')return;drawStory(bg,layout,captured);$('storyShare').disabled=$('storyDownload').disabled=false;$('storyStatus').textContent='';}catch(e){console.error('Erro ao gerar Story:',e);if(token===storyToken){$('storyStatus').textContent='Não foi possível gerar o Story. Volte e tente novamente.';}}}
-function drawStory(bg,layout,captured){const c=storyCanvas.getContext('2d');storyCanvas.width=1080;storyCanvas.height=1920;const tmp=document.createElement('canvas');tmp.width=bg.naturalWidth;tmp.height=bg.naturalHeight;const q=tmp.getContext('2d');q.imageSmoothingQuality='high';layout.boxes.forEach(([x,y,w,h],i)=>cover(q,captured[i],x,y,w,h));q.drawImage(bg,0,0);c.imageSmoothingQuality='high';c.drawImage(tmp,0,0,1080,1920);}
+// Detect the three actual transparent photo openings, including irregular decorative edges.
+function storyPhotoBoxes(bg,layout,q){
+ const w=bg.naturalWidth,h=bg.naturalHeight;
+ q.drawImage(bg,0,0);
+ const pixels=q.getImageData(0,0,w,h).data;
+ q.clearRect(0,0,w,h);
+ const seen=new Uint8Array(w*h),queue=new Int32Array(w*h),boxes=[];
+ for(let p=0;p<w*h;p++){
+  if(seen[p]||pixels[p*4+3]>=128)continue;
+  let head=0,tail=1,minX=w,minY=h,maxX=0,maxY=0;queue[0]=p;seen[p]=1;
+  while(head<tail){const k=queue[head++],x=k%w,y=Math.floor(k/w);
+   minX=Math.min(minX,x);maxX=Math.max(maxX,x);minY=Math.min(minY,y);maxY=Math.max(maxY,y);
+   for(const j of [x>0?k-1:-1,x<w-1?k+1:-1,y>0?k-w:-1,y<h-1?k+w:-1]){
+    if(j>=0&&!seen[j]&&pixels[j*4+3]<128){seen[j]=1;queue[tail++]=j;}
+   }
+  }
+  if(tail>w*h*0.015&&maxX-minX>w*0.25&&maxY-minY>h*0.05&&minX>0&&minY>0&&maxX<w-1&&maxY<h-1)boxes.push([minX,minY,maxX-minX+1,maxY-minY+1]);
+ }
+ if(boxes.length!==3)throw Error('O template de Story precisa de três aberturas transparentes.');
+ return boxes.sort((a,b)=>a[1]-b[1]).map(([x,y,bw,bh])=>[x-2,y-2,bw+4,bh+4]);
+}
+function drawStory(bg,layout,captured){const c=storyCanvas.getContext('2d');storyCanvas.width=1080;storyCanvas.height=1920;const tmp=document.createElement('canvas');tmp.width=bg.naturalWidth;tmp.height=bg.naturalHeight;const q=tmp.getContext('2d');q.imageSmoothingQuality='high';storyPhotoBoxes(bg,layout,q).forEach(([x,y,w,h],i)=>cover(q,captured[i],x,y,w,h));q.drawImage(bg,0,0);c.imageSmoothingQuality='high';c.drawImage(tmp,0,0,1080,1920);}
 
 function newPhotos(){if(confirm('Descartar esta tirinha? Salve antes de continuar.'))openCamera(true)}window.addEventListener('pagehide',closeCamera);$('pixInfo').textContent=CONFIG.pix?`Chave Pix: ${CONFIG.pix}${CONFIG.beneficiario?' · Beneficiário: '+CONFIG.beneficiario:''}`:'A chave Pix será disponibilizada após confirmação pela ONG.';$('pixButton').hidden=!CONFIG.pix;choose(3);show(/Instagram|FBAN|FBAV|Messenger/i.test(navigator.userAgent)?'orient':'opening');
 
